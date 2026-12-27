@@ -1,0 +1,12 @@
+name: build
+on: [push, pull_request]
+jobs:
+  speak:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - run: make kanti && ./kanti "Your coffee is ready." kanti.wav
