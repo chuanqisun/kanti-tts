@@ -12,31 +12,122 @@
 
 ## Say something
 
+Open a terminal in the downloaded folder, next to [`Makefile`](Makefile). On macOS or Linux, have a C99 compiler (Clang or GCC) and GNU Make (`make`) installed before going offline.
+
 ```sh
-git clone https://github.com/kantiai/kanti-tts && cd kanti-tts
-make say TEXT="Your coffee is ready."
+make kanti
+./kanti "Your coffee is ready." kanti.wav
+make test
 ```
 
-This builds the engine, writes `kanti.wav` and plays it. It needs a C compiler and `make`, on a Mac or on Linux. `make test` speaks 50 sentences and checks every sample.
+Replace the words in quotes with your own sentence. Open `kanti.wav` in an audio player. The last command compares the sample count and checksum for each of [50 sentences](test/sentences.txt) with the [reference results](test/expected.txt). Expect `50 of 50 sentences match, sample for sample`.
+
+For automatic playback, `make say` also tries `afplay` or `aplay`.
 
 ## Use it in your program
 
+This is the complete [`kanti.c`](kanti.c) built above. To try the copy below, save it as `kanti.c` next to the Makefile and run the same commands.
+
+`kt_init()` sets up the voice once. `kt_say()` reads the sentence from `argv[1]` and calls `sink` with up to 192 signed 16-bit samples at a time. Here `sink` writes them to a 24 kHz mono WAV. To play speech directly, send those samples to your audio driver inside `sink`.
+
 ```c
+/* kanti "Some text." out.wav     write a 24 kHz mono WAV
+ * kanti --lines FILE             print the reference checks for each line */
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 #include "kt.h"
 
-static void sink(const int16_t *pcm, int n, void *user) {
-    /* up to 192 samples at a time, 24 kHz mono: hand them to your sound driver */
+#define SEED 0x5EED1234u
+#define RATE 24000
+
+/* WAV stores numbers least significant byte first. */
+static void little(FILE *out, uint32_t value, int bytes) {
+    for (int i = 0; i < bytes; i++) {
+        fputc(value & 255u, out);
+        value >>= 8;
+    }
 }
 
-kt_init();                                      /* once, at power-up */
-kt_say("The door is open.", 1, sink, NULL);
+static void header(FILE *out, uint32_t bytes) {
+    fwrite("RIFF", 1, 4, out);
+    little(out, 36 + bytes, 4);
+    fwrite("WAVEfmt ", 1, 8, out);
+    little(out, 16, 4);             /* size of the format block */
+    little(out, 1, 2);              /* PCM */
+    little(out, 1, 2);              /* one channel */
+    little(out, RATE, 4);
+    little(out, RATE * 2, 4);       /* bytes per second */
+    little(out, 2, 2);              /* bytes per frame */
+    little(out, 16, 2);             /* bits per sample */
+    fwrite("data", 1, 4, out);
+    little(out, bytes, 4);
+}
+
+/* Use or copy these samples before returning to the engine. */
+static void sink(const int16_t *pcm, int n, void *user) {
+    FILE *out = user;
+    for (int i = 0; i < n; i++) little(out, (uint16_t)pcm[i], 2);
+}
+
+static int check_lines(const char *path);
+
+int main(int argc, char **argv) {
+    if (argc != 3) {
+        fprintf(stderr, "usage: kanti \"Some text.\" out.wav\n       kanti --lines FILE\n");
+        return 2;
+    }
+    kt_init();
+    if (!strcmp(argv[1], "--lines")) return check_lines(argv[2]);
+
+    FILE *out = fopen(argv[2], "wb");
+    if (!out) { perror(argv[2]); return 1; }
+    header(out, 0);                 /* reserve space until we know the length */
+    int samples = kt_say(argv[1], SEED, sink, out);
+    if (samples <= 0 || ferror(out) || fseek(out, 0, SEEK_SET)) {
+        fprintf(stderr, "Could not render speech to %s\n", argv[2]);
+        fclose(out);
+        return 1;
+    }
+    header(out, (uint32_t)samples * 2);
+    int failed = ferror(out);
+    if (fclose(out) || failed) { perror(argv[2]); return 1; }
+    printf("%s: %.2f s of speech\n", argv[2], (double)samples / RATE);
+    return 0;
+}
+
+/* For make test, checksum the same PCM bytes instead of writing a WAV. */
+static void checksum(const int16_t *pcm, int n, void *user) {
+    uint32_t *sum = user;
+    for (int i = 0; i < n; i++) {
+        uint16_t v = (uint16_t)pcm[i];
+        *sum = (*sum ^ (v & 255u)) * 16777619u;
+        *sum = (*sum ^ (v >> 8)) * 16777619u;
+    }
+}
+
+static int check_lines(const char *path) {
+    FILE *in = fopen(path, "r");
+    if (!in) { perror(path); return 1; }
+    char line[2000];
+    for (int i = 1; fgets(line, sizeof line, in); i++) {
+        line[strcspn(line, "\r\n")] = 0;
+        uint32_t sum = 2166136261u;
+        int samples = kt_say(line, SEED, checksum, &sum);
+        if (samples <= 0) {
+            fprintf(stderr, "Line %d could not be spoken\n", i);
+            fclose(in);
+            return 1;
+        }
+        printf("%d %d %u\n", i, samples, (unsigned)sum);
+    }
+    int failed = ferror(in);
+    if (fclose(in) || failed) { perror(path); return 1; }
+    return 0;
+}
 ```
 
-```sh
-cc -O3 -std=c99 -ffp-contract=off -Iengine '-DKT_WEIGHTS="kt_weights.h"' app.c engine/kt.c engine/g2p.c -lm
-```
-
-There is no Python, no model file to load and no operating system call. The engine reads numbers, prices, times, dates and measurements such as `5 km` as words.
+The engine needs no Python, model file to load or operating system call. It reads numbers, prices, times, dates and measurements such as `5 km` as words.
 
 ## Voices
 

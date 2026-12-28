@@ -15,6 +15,8 @@ Built with ESP-IDF v5.5.2 and its gcc 14.2.0.
 
 ## Run
 
+**Fragment for an ESP-IDF task.** Supply your own `sink` callback. For a complete desktop program, see [`kanti.c`](../kanti.c).
+
 ```c
 void kt_dual_start(void);           /* in engine/kt_dual_freertos.c */
 
