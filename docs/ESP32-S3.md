@@ -1,8 +1,10 @@
 # Kanti Tiny on an ESP32-S3
 
-Kanti Tiny is built for ESP32-S3 class chips. It matches the desktop build sample for sample in an ESP32-S3 simulator. It has not run on a real board yet, so there are no speed numbers here.
+Kanti Tiny is built for ESP32-S3 class chips. It makes the same samples as the desktop build in emulators of the ESP32-S3 with 2, 4 and 8 MB of PSRAM, and of the ESP32 with PSRAM. Kanti Tiny has run on a real ESP32-C3. It has not run on the other boards yet, and their speeds are estimates.
 
 You need an ESP32-S3 with PSRAM. The voice takes 259,878 bytes of flash and 501,932 bytes of RAM. Of that RAM, 237,904 bytes are the unpacked tables, which can sit in PSRAM. The rest, about 264 KB, stays in internal memory, so use the standard caches (16 KB for code, 32 KB for data) and leave room for Wi-Fi if you need it.
+
+With both cores in use, the most memory touched in the emulator was 517,248 bytes, stacks included. Estimated speed on two cores: 0.56 to 0.97 seconds of work for each second of speech with 8 MB of PSRAM, and 0.60 to 1.09 with 2 MB. [Other boards](BOARDS.md).
 
 ## Build
 
@@ -30,3 +32,18 @@ The sink is called on core 1 with 8 ms of sound at a time.
 ## Check your build
 
 `test/expected.txt` holds the number of samples and a checksum for each line of `test/sentences.txt`, spoken with the seed `0x5EED1234`. A build that gives the same numbers is right.
+
+
+
+## Without PSRAM
+
+An option for boards such as the ESP32-S3 N8. The tables are unpacked on your computer and read from flash, so they take no RAM. The normal build above does not change.
+
+1. Run `make tables` in the main folder of the project. It writes `engine/kt_tables.h`.
+2. Add `'-DKT_TABLES="kt_tables.h"'` to the options for `kt.c`, and leave out `KT_RAM_ATTR`.
+
+The option takes 237,936 bytes less RAM and 46,012 bytes more flash. Built for both cores, `kt.c` reserves 275,324 bytes of RAM instead of 513,272. Task stacks come on top.
+
+On an emulated ESP32-S3 without PSRAM, both cores in use, all 50 test sentences gave the same samples as the desktop build. The test program, built with ESP-IDF v6.1.1, had at least 109,724 bytes of internal RAM free, with Wi-Fi off. It has not run on a real board, and we do not know its speed yet.
+
+Test it: `make test-tables` on your computer, or [the emulator test](../firmware/esp32-s3-no-psram/README.md).

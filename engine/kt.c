@@ -24,7 +24,13 @@ typedef struct { const kt_lin *up, *dn; const kt_pass *p; uint16_t g; float gs; 
 #ifndef KT_RAM_ATTR
 #define KT_RAM_ATTR             /* where the unpacked tables live, e.g. EXT_RAM_BSS_ATTR for the S3's external memory (read at about 3 MB per second of speech) */
 #endif
+#ifdef KT_TABLES                /* a file made by "make tables": the same bytes, read from flash. Saves 237,936 bytes of RAM and the unpacking at the start */
+static const uint8_t kt_ram[KT_RAM + 32] __attribute__((aligned(16))) = {
+#include KT_TABLES
+};
+#else
 static uint8_t kt_ram[KT_RAM + 32] KT_RAM_ATTR __attribute__((aligned(16)));
+#endif
 
 #if defined(KT_PROF)
 uint32_t kt_prof[16]; static uint32_t cc(void) { uint32_t c; __asm__ volatile("rsr.ccount %0" : "=r"(c)); return c; }
@@ -55,6 +61,7 @@ extern void kt_tick(void);
 #define TICK() (void)0
 #endif
 
+#ifndef KT_TABLES
 /* ---- the table stream: every value is a walk down a binary tree of adaptive probabilities */
 static struct { const uint8_t *p; uint32_t r, c; } Z;
 static COLD int zsym(int bits, uint16_t *t) {
@@ -82,6 +89,7 @@ static COLD void unpack_all(void) {
         }
     }
 }
+#endif
 
 /* ---- matrix products */
 typedef struct { int8_t xq[KW * EMAX], row[8 * EMAX + 128]; float sx[KW]; } kt_wk __attribute__((aligned(16)));      /* scratch of one core; the vector unit wants 16-byte places */
@@ -280,7 +288,11 @@ static COLD void encode(const uint8_t *ids, int L, uint8_t *dur) {
     }
 }
 
-void kt_init(void) { static int ready; if (!ready) { unpack_all(); tables(); ready = 1; } }
+void kt_init(void) { static int ready; if (!ready) {
+#ifndef KT_TABLES
+    unpack_all();
+#endif
+    tables(); ready = 1; } }
 COLD int kt_ids(const uint8_t *ids, int L, uint32_t seed, kt_sink out, void *user) {
     static uint8_t dur[KT_MAX_TOK]; static float xa[KW * (KT_DP + 4)], za[KW * MX(KT_DA, KT_DP + 4)], xd[KW * KT_DD], f[(KW + 1) * NF], g[KW * NF], C[KW * KT_NC], qa[(KT_F / 2 + 3) * KT_DA], lr[64]; static uint8_t vr[64]; static kt_job job[2];
     kt_init(); if (L < 2 || L > KT_MAX_TOK) return -1;

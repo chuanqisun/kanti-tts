@@ -170,9 +170,32 @@ It uses about 0.5 MB of working memory. The weights are also in [`weights/kanti-
 
 ## On a chip
 
-**ESP32-S3:** Kanti Tiny is built for ESP32-S3 class chips. It matches the desktop build sample for sample in an ESP32-S3 simulator. It has not run on a real board yet, so there are no speed numbers here. [How to build it](docs/ESP32-S3.md).
+**Will it talk on my board?** Kanti Tiny needs about 0.5 MB of RAM. Its ESP32-C3 build needs 287 KB and no extra memory chip. Kanti Tiny has run on a real ESP32-C3. It has not run on the other boards yet, and their speeds are estimates.
 
-**ESP8266:** Our earlier 16 kHz voice (240,790 bytes) took 42.0 seconds to say "Hello, I am Kanti." That is 1.62 seconds of speech, worked out on a Wi-Fi chip from 2014. [The numbers and the wiring](docs/ESP8266.md).
+| Board | Kanti Tiny | Speed, estimated unless it says measured | Checked so far |
+|---|---|---|---|
+| ESP32-C3 | Fits, [with its own build](docs/ESP32-C3.md) | 6 seconds of work for each second of speech, measured | Real board |
+| ESP32-S3 N16R8<br>Arduino Nano ESP32 | Fits | May keep up with speech, on two cores | Emulator of the chip |
+| ESP32-S3 N8R2 | Fits | May need a short buffer, on two cores | Emulator of the chip |
+| ESP32 with PSRAM (WROVER) | Fits | Pause before each line | Emulator of the chip |
+| ESP32-P4 Function EV | Fits | Pause before each line | Size only |
+| Raspberry Pi Pico 2, Arm cores<br>Raspberry Pi Pico 2, RISC-V cores<br>Teensy 4.1<br>NUCLEO-H743ZI2 | Fits | Pause before each line | Emulator of the processor only |
+| ESP32-S3 without PSRAM (N8) | Fits, [with its own build](docs/ESP32-S3.md#without-psram) | Not known yet | Emulator of the chip |
+| ESP32 without PSRAM (WROOM)<br>ESP32-C6<br>ESP8266 NodeMCU<br>Raspberry Pi Pico, Pico W<br>STM32F407 Discovery<br>nRF52840 DK<br>Arduino Uno R4 Minima | Needs more memory | | Size only |
+
+In every emulator run it made the same samples as on a desktop. [All boards, memory and numbers](docs/BOARDS.md) · [ESP32-S3 build notes](docs/ESP32-S3.md)
+
+**ESP32-C3:** Kanti Tiny took 9.96 seconds to make "Hello, I am Kanti." on a real board, 1.65 seconds of speech. Every sample was the same as on a desktop. [Build it, flash it and hear it](firmware/esp32-c3/README.md).
+
+### The film: our earlier voice on an ESP8266
+
+[![Play the film with sound: 42 seconds to say hello](assets/film.jpg)](https://kantiai.com/#board)
+
+**ESP8266:** Our earlier 16 kHz voice (240,790 bytes), not Kanti Tiny, took 42.0 seconds to say "Hello, I am Kanti." That is 1.62 seconds of speech, worked out on a Wi-Fi chip from 2014.
+
+**The earlier voice on an ESP32-C3:** a newer build of it took 20.6 seconds for the same sentence on a real board.
+
+[The numbers and the wiring](docs/ESP8266.md). The firmware of our earlier voice is not in this repository.
 
 ## Good to know
 
