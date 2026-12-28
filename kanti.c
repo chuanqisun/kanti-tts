@@ -47,18 +47,30 @@ int main(int argc, char **argv) {
     kt_init();
     if (!strcmp(argv[1], "--lines")) return check_lines(argv[2]);
 
-    FILE *out = fopen(argv[2], "wb");
-    if (!out) { perror(argv[2]); return 1; }
+    /* Write beside the target and swap it in when done, so a failed run keeps the old file. */
+    char part[4096];
+    int len = snprintf(part, sizeof part, "%s.part", argv[2]);
+    if (len < 0 || (size_t)len >= sizeof part) {
+        fprintf(stderr, "File name too long\n");
+        return 1;
+    }
+    FILE *out = fopen(part, "wb");
+    if (!out) { perror(part); return 1; }
     header(out, 0);                 /* reserve space until we know the length */
     int samples = kt_say(argv[1], SEED, sink, out);
     if (samples <= 0 || ferror(out) || fseek(out, 0, SEEK_SET)) {
         fprintf(stderr, "Could not render speech to %s\n", argv[2]);
         fclose(out);
+        remove(part);
         return 1;
     }
     header(out, (uint32_t)samples * 2);
     int failed = ferror(out);
-    if (fclose(out) || failed) { perror(argv[2]); return 1; }
+    if (fclose(out) || failed || rename(part, argv[2])) {
+        perror(argv[2]);
+        remove(part);
+        return 1;
+    }
     printf("%s: %.2f s of speech\n", argv[2], (double)samples / RATE);
     return 0;
 }

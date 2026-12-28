@@ -12,7 +12,14 @@
 
 ## Say something
 
-Open a terminal in the downloaded folder, next to [`Makefile`](Makefile). On macOS or Linux, have a C99 compiler (Clang or GCC) and GNU Make (`make`) installed before going offline.
+On macOS or Linux, have a C99 compiler (Clang or GCC) and GNU Make (`make`) installed before going offline. Get the code:
+
+```sh
+git clone https://github.com/kantiai/kanti-tts
+cd kanti-tts
+```
+
+Then, in that folder, next to [`Makefile`](Makefile):
 
 ```sh
 make kanti
@@ -80,18 +87,30 @@ int main(int argc, char **argv) {
     kt_init();
     if (!strcmp(argv[1], "--lines")) return check_lines(argv[2]);
 
-    FILE *out = fopen(argv[2], "wb");
-    if (!out) { perror(argv[2]); return 1; }
+    /* Write beside the target and swap it in when done, so a failed run keeps the old file. */
+    char part[4096];
+    int len = snprintf(part, sizeof part, "%s.part", argv[2]);
+    if (len < 0 || (size_t)len >= sizeof part) {
+        fprintf(stderr, "File name too long\n");
+        return 1;
+    }
+    FILE *out = fopen(part, "wb");
+    if (!out) { perror(part); return 1; }
     header(out, 0);                 /* reserve space until we know the length */
     int samples = kt_say(argv[1], SEED, sink, out);
     if (samples <= 0 || ferror(out) || fseek(out, 0, SEEK_SET)) {
         fprintf(stderr, "Could not render speech to %s\n", argv[2]);
         fclose(out);
+        remove(part);
         return 1;
     }
     header(out, (uint32_t)samples * 2);
     int failed = ferror(out);
-    if (fclose(out) || failed) { perror(argv[2]); return 1; }
+    if (fclose(out) || failed || rename(part, argv[2])) {
+        perror(argv[2]);
+        remove(part);
+        return 1;
+    }
     printf("%s: %.2f s of speech\n", argv[2], (double)samples / RATE);
     return 0;
 }
@@ -162,8 +181,14 @@ It uses about 0.5 MB of working memory. The weights are also in [`weights/kanti-
 - Common words are right far more often than rare ones: in our tests about 1 in 5 rare words and more than 1 in 3 rare names came out wrong. You can respell a word to fix it.
 - Kanti Tiny learned from speech made by [Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI) (MIT). [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) helped time the training clips. The dictionary is made from the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict).
 
+## Bugs and pull requests
+
+- **A word or number read wrong:** [open an issue](https://github.com/kantiai/kanti-tts/issues) with the exact sentence you typed.
+- **A build that fails:** add your system, your compiler and its version, or your board.
+- **A pull request:** run `make test` first. GitHub runs it again on Linux and macOS. The test compares every sample, so say in the request if your change is meant to alter the sound.
+
 ## Licence
 
 Code, weights and docs: [Apache-2.0](LICENSE). Ship [`CMUDICT-LICENSE`](CMUDICT-LICENSE) and [`NOTICE`](NOTICE) with your product. Samples: [CC0](samples/LICENSE). The name Kanti and the logo are not part of the licence, so please give a fork its own name.
 
-Want your own voice, or help with a board? [desk@kantiai.com](mailto:desk@kantiai.com)
+Questions: [desk@kantiai.com](mailto:desk@kantiai.com)
