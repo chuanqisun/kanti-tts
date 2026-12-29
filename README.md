@@ -157,7 +157,7 @@ There is no espeak-ng or ONNX Runtime in Kanti Tiny, and it needs neither to run
 | Voice | Size | What is counted | Sound | Made for | Licence |
 |---|---:|---|---|---|---|
 | **Kanti Tiny** | 254 KB (259,878 bytes) | voice, engine code, dictionary and rules | 24 kHz | ESP32-S3 with PSRAM | Apache-2.0 |
-| **Kanti Small** | 5.4 MB (5,678,184 bytes) | voice, dictionary and rules, without engine code | 24 kHz | ESP32-S3 with 8 MB PSRAM | Not in this repo. [Listen](https://kantiai.com/#try) |
+| **Kanti Small** | 5.4 MB (5,678,184 bytes) | voice, dictionary and rules, without engine code | 24 kHz | ESP32-S3 with 8 MB PSRAM | Open weights coming in the next days. [Listen](https://kantiai.com/#try) |
 
 What the 259,878 bytes hold, built for an ESP32-S3:
 
