@@ -148,6 +148,8 @@ static int check_lines(const char *path) {
 
 The engine needs no Python, model file to load or operating system call. It reads numbers, prices, times, dates and measurements such as `5 km` as words.
 
+There is no espeak-ng or ONNX Runtime in Kanti Tiny, and it needs neither to run. Words become sounds through the dictionary and rules already counted in the 254 KB.
+
 ## Voices
 
 | Voice | Size | What is counted | Sound | Made for | Licence |
@@ -187,15 +189,19 @@ In every emulator run it made the same samples as on a desktop. [All boards, mem
 
 **ESP32-C3:** Kanti Tiny took 9.96 seconds to make "Hello, I am Kanti." on a real board, 1.65 seconds of speech. Every sample was the same as on a desktop. [Build it, flash it and hear it](firmware/esp32-c3/README.md).
 
-### The film: our earlier voice on an ESP8266
+### The film: Kanti Tiny on an ESP32-C3
 
-[![Play the film with sound: 42 seconds to say hello](assets/film.jpg)](https://kantiai.com/#board)
+[![Play the film with sound: Kanti Tiny on an ESP32-C3](assets/film.jpg)](https://kantiai.com/#board)
+
+A real ESP32-C3, an LM386 amplifier and a small speaker. The chip needs about 6 seconds of work for each second of speech, so the waiting is cut from the film. It ran a test program with the same voice. The program in this repo sends its sound to an I2S amplifier, which has not been tried on hardware yet. [The numbers](docs/ESP32-C3.md).
+
+### Our earlier voice on an ESP8266
 
 **ESP8266:** Our earlier 16 kHz voice (240,790 bytes), not Kanti Tiny, took 42.0 seconds to say "Hello, I am Kanti." That is 1.62 seconds of speech, worked out on a Wi-Fi chip from 2014.
 
 **The earlier voice on an ESP32-C3:** a newer build of it took 20.6 seconds for the same sentence on a real board.
 
-[The numbers and the wiring](docs/ESP8266.md). The firmware of our earlier voice is not in this repository.
+[Watch that film](https://kantiai.com/#film-esp8266) · [The numbers and the wiring](docs/ESP8266.md). The firmware of our earlier voice is not in this repository.
 
 ## Good to know
 

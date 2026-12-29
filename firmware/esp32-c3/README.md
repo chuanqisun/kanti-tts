@@ -54,7 +54,7 @@ The chip needs about 6 seconds of work for each second of speech.
 
 ## Hear it through a speaker
 
-**Not yet tried on hardware.** We checked the build in an emulator, which has no sound output.
+**This wiring has not been tried on hardware yet.** We checked the build in an emulator, which has no sound output. Our speaker test on a real board used another program and an LM386 amplifier.
 
 You need an I2S amplifier board with a MAX98357A and a speaker of 4 or 8 ohms. Unplug the USB cable while you connect them:
 

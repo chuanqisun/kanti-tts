@@ -22,6 +22,12 @@ It is slower than speech: about 6 seconds of work for each second of sound. It s
 
 That board ran our test program, built with ESP-IDF v5.5.2. It has the same voice code and weights as [`firmware/esp32-c3/`](../firmware/esp32-c3). The program around the voice is new: it takes any text and can play through a speaker. The new program has run only in the emulator.
 
+**Through a real speaker:** on 29 December a second test program said all three sentences on the same board, with an LM386 amplifier and a small speaker. The samples it kept were the same as the desktop build. It worked for 27.3 seconds, then played 6.6 seconds of sound. The public program uses an I2S amplifier instead.
+
+[![Play the film with sound: Kanti Tiny on an ESP32-C3](../assets/film.jpg)](https://kantiai.com/#board)
+
+The waiting is cut from the film.
+
 ## Checked without a board
 
 | What ran | Result |
@@ -31,7 +37,7 @@ That board ran our test program, built with ESP-IDF v5.5.2. It has the same voic
 | The whole program on an emulated ESP32-C3, over its serial port | 50 of 50, every sample the same |
 | The speaker build on the same emulator | 3 of 3 sentences made, kept in flash and read back without a change |
 
-Built with ESP-IDF v6.1.1. The emulator is Espressif's QEMU. It has no sound output and no USB port of the chip itself. **The speaker has not been tried on hardware yet.** The emulator is not a guide to speed: it does not count the time a real chip waits for its flash.
+Built with ESP-IDF v6.1.1. The emulator is Espressif's QEMU. It has no sound output and no USB port of the chip itself. **The I2S amplifier has not been tried on hardware yet.** The emulator is not a guide to speed: it does not count the time a real chip waits for its flash.
 
 You can run all of these: [tests](../firmware/esp32-c3/README.md#check-it).
 
