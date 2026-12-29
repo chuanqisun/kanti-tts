@@ -31,6 +31,8 @@ Replace the words in quotes with your own sentence. Open `kanti.wav` in an audio
 
 For automatic playback, `make say` also tries `afplay` or `aplay`.
 
+For Python, run `pip install kanti-tts`. For a web page or Node, run `npm install kanti-tts`. Both packages, with examples, are in [kanti-sdk](https://github.com/kantiai/kanti-sdk).
+
 ## Use it in your program
 
 This is the complete [`kanti.c`](kanti.c) built above. To try the copy below, save it as `kanti.c` next to the Makefile and run the same commands.
