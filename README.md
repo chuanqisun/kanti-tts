@@ -210,7 +210,7 @@ A real ESP32-C3, an LM386 amplifier and a small speaker. The chip needs about 6 
 - English only.
 - For initials that look like units, write the letter names in C. For example, use `Welcome back, em bee.`
 - Common words are right far more often than rare ones: in our tests about 1 in 5 rare words and more than 1 in 3 rare names came out wrong. You can respell a word to fix it.
-- Kanti Tiny learned from speech made by [Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI) (MIT). [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) helped time the training clips. It was trained partly on our own proprietary dataset of the things devices say, such as numbers, weather and place names, and partly on sentences from Wikipedia. The dictionary is made from the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict).
+- Kanti Tiny was trained on our own proprietary audio dataset: about 11 hours of speech that we made with [Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI) (MIT), then filtered and aligned ourselves. [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) helped time the training clips. The sentences come partly from our own proprietary text dataset of the things devices say, such as numbers, weather and place names, and partly from Wikipedia. The dictionary is made from the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict).
 
 ## Bugs and pull requests
 
