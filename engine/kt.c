@@ -7,7 +7,7 @@
  *   With KT_DUAL the sound half of tile n runs on the second core while the first core computes tile n + 1.
  *
  * All tables are one stream (adaptive binary range coder), unpacked once into kt_ram: 3-bit weights as bit planes, 4-bit as nibbles, the rest as bytes.
- * Matrix products are int8 x int8 with exact int32 sums (the ESP32-S3 vector unit does 16 at a time); the rest is float32 (kt_math.inc). */
+ * Matrix products are int8 x int8 with exact int32 sums (the vector units of the ESP32-S3 and ESP32-P4 do 16 at a time); the rest is float32 (kt_math.inc). */
 #include <string.h>
 #include "kt.h"
 #include "g2p.h"
@@ -32,7 +32,11 @@ static const uint8_t kt_ram[KT_RAM + 32] __attribute__((aligned(16))) = {
 static uint8_t kt_ram[KT_RAM + 32] KT_RAM_ATTR __attribute__((aligned(16)));
 #endif
 
-#if defined(KT_PROF)
+#if defined(KT_PROF) && defined(__riscv)
+#include "esp_cpu.h"
+uint32_t kt_prof[16];
+#define PF(k, ...) do { const uint32_t c_ = esp_cpu_get_cycle_count(); __VA_ARGS__; kt_prof[k] += esp_cpu_get_cycle_count() - c_; } while (0)
+#elif defined(KT_PROF)
 uint32_t kt_prof[16]; static uint32_t cc(void) { uint32_t c; __asm__ volatile("rsr.ccount %0" : "=r"(c)); return c; }
 #define PF(k, ...) do { uint32_t c_ = cc(); __VA_ARGS__; kt_prof[k] += (cc() - c_) % 499990u; } while (0)      /* the simulator's esp32s3 board now and then jumps its clock by 500,000 ticks */
 #else
@@ -114,6 +118,8 @@ static void nibbles(const uint8_t *b, int8_t *o, int n) {     /* n blocks of 32 
 static inline int32_t dot8(const int8_t *w, const int8_t *x, int c) {
     int32_t v; __asm__ volatile("ee.zero.accx\n ee.vld.128.ip q0, %1, 16\n loopnez %3, 1f\n ee.vld.128.ip q1, %2, 16\n ee.vmulas.s8.accx.ld.ip q0, %1, 16, q0, q1\n 1:\n rur.accx_0 %0\n" : "=r"(v), "+r"(w), "+r"(x) : "r"(c) : "memory"); return v;
 }
+#elif defined(KT_PIE_P4)
+#include "kt_p4.inc"
 #else
 static void planes(const uint8_t *b, int8_t *o, int n) { for (; n--; b += 48) for (int g = 0; g < 8; g++) for (int a = 0; a < 16; a++) *o++ = (int8_t)(((b[(g >> 2) * 16 + a] >> (2 * (g & 3)) & 3) | (b[32 + a] >> g & 1) << 2) - 4); }
 static void nibbles(const uint8_t *b, int8_t *o, int n) { for (; n--; b += 16) for (int g = 0; g < 8; g += 4) for (int a = 0; a < 16; a++) *o++ = (int8_t)((b[a] >> g & 15) - 8); }

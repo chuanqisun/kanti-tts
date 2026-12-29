@@ -1,6 +1,6 @@
 # Kanti Tiny on an ESP32-S3
 
-Kanti Tiny is built for ESP32-S3 class chips. It makes the same samples as the desktop build in emulators of the ESP32-S3 with 2, 4 and 8 MB of PSRAM, and of the ESP32 with PSRAM. Kanti Tiny has run on a real ESP32-C3. It has not run on the other boards yet, and their speeds are estimates.
+Kanti Tiny is built for ESP32-S3 class chips. It makes the same samples as the desktop build in emulators of the ESP32-S3 with 2, 4 and 8 MB of PSRAM, and of the ESP32 with PSRAM. Kanti Tiny has run on a real ESP32-C3 and a real ESP32-P4. It has not run on the other boards yet, and their speeds are estimates.
 
 You need an ESP32-S3 with PSRAM. The voice takes 259,878 bytes of flash and 501,932 bytes of RAM. Of that RAM, 237,904 bytes are the unpacked tables, which can sit in PSRAM. The rest, about 264 KB, stays in internal memory, so use the standard caches (16 KB for code, 32 KB for data) and leave room for Wi-Fi if you need it.
 

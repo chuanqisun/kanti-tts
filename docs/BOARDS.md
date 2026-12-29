@@ -2,7 +2,7 @@
 
 ## Kanti Tiny, the voice in this repository
 
-Kanti Tiny has run on a real ESP32-C3. It has not run on the other boards yet, and their speeds are estimates. If you try one, please [open an issue](https://github.com/kantiai/kanti-tts/issues) with the board, the sentence and the seconds it took.
+Kanti Tiny has run on a real ESP32-C3 and a real ESP32-P4. It has not run on the other boards yet, and their speeds are estimates. If you try one, please [open an issue](https://github.com/kantiai/kanti-tts/issues) with the board, the sentence and the seconds it took.
 
 | Board | Fits | RAM in bytes | Seconds of work for each second of speech, estimated unless it says measured | Ran in an emulator of | Real board |
 |---|---|---:|---|---|---|
@@ -10,7 +10,7 @@ Kanti Tiny has run on a real ESP32-C3. It has not run on the other boards yet, a
 | Arduino Nano ESP32 | Yes | 535,872 | 0.56 to 0.97 | the chip: ESP32-S3 with 8 MB of PSRAM | Not yet |
 | ESP32-S3 N8R2 | Yes | 535,872 | 0.60 to 1.09 | the chip: ESP32-S3 with 2 MB of PSRAM | Not yet |
 | ESP32 with PSRAM (WROVER) | Yes | 518,400 | 5.0 to 23 | the chip: ESP32 with 4 MB of PSRAM | Not yet |
-| ESP32-P4 Function EV | Yes | 518,400 | 3.0 to 12 |  | Not yet |
+| ESP32-P4 with PSRAM | Yes | 531,696 | 0.50, measured |  | Olimex ESP32-P4-PC: 50 of 50 sentences, every sample right |
 | Raspberry Pi Pico 2, Arm cores | Yes | 518,384 | 7.9 to 33 | the processor only: Cortex-M33 | Not yet |
 | Raspberry Pi Pico 2, RISC-V cores | Yes | 518,400 | 14 to 85 | the processor only: 32-bit RISC-V | Not yet |
 | Teensy 4.1 | Yes | 518,384 | 1.4 to 7.2 | the processor only: Cortex-M7 | Not yet |
@@ -26,6 +26,7 @@ Kanti Tiny has run on a real ESP32-C3. It has not run on the other boards yet, a
 | Arduino Uno R4 Minima | No |  |  |  |  |
 
 - **ESP32-C3:** measured on a real board with its own build, which keeps the tables in flash. RAM is the most that was in use. [Numbers and build steps](ESP32-C3.md).
+- **ESP32-P4:** measured on a real board, on both cores with the vector unit. In plain C it is 5.64. [Numbers and build steps](ESP32-P4.md).
 - **ESP32-S3 without PSRAM:** fits with the tables in flash. [How to build it](ESP32-S3.md#without-psram).
 - **Fits:** a small test program with the voice was built for each board and its memory added up. RAM includes the stacks. Flash is between 257 and 281 KB, in thousands of bytes, and more for the two builds above. Your own program, Wi-Fi and sound output come on top.
 - **Pico 2:** the voice takes nearly all of its 520 KB of RAM.
