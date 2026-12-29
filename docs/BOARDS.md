@@ -51,7 +51,7 @@ This is not Kanti Tiny, and it sounds rougher. The firmware of our earlier voice
 | Arduino Nano ESP32 | Yes | 5.2 to 24, estimated |  |  |
 | ESP32-S3 N8R2 | Yes | 5.2 to 24, estimated |  |  |
 | ESP32 with PSRAM (WROVER) | Yes | 5.2 to 24, estimated |  |  |
-| ESP32-P4 Function EV | Yes | 3.0 to 14, estimated |  |  |
+| ESP32-P4 with PSRAM | Yes | 3.0 to 14, estimated |  |  |
 | Raspberry Pi Pico 2, Arm cores | Yes | 8.0 to 36, estimated |  |  |
 | Raspberry Pi Pico 2, RISC-V cores | Yes | 8.0 to 36, estimated |  |  |
 | Teensy 4.1 | Yes | 1.5 to 9.3, estimated |  |  |

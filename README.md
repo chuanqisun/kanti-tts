@@ -178,11 +178,11 @@ It uses about 0.5 MB of working memory. The weights are also in [`weights/kanti-
 
 | Board | Kanti Tiny | Speed, estimated unless it says measured | Checked so far |
 |---|---|---|---|
+| ESP32-P4 with PSRAM | Fits, [with the vector unit](docs/ESP32-P4.md) | 0.5 seconds of work for each second of speech, on two cores, measured | Real board |
 | ESP32-C3 | Fits, [with its own build](docs/ESP32-C3.md) | 6 seconds of work for each second of speech, measured | Real board |
 | ESP32-S3 N16R8<br>Arduino Nano ESP32 | Fits | May keep up with speech, on two cores | Emulator of the chip |
 | ESP32-S3 N8R2 | Fits | May need a short buffer, on two cores | Emulator of the chip |
 | ESP32 with PSRAM (WROVER) | Fits | Pause before each line | Emulator of the chip |
-| ESP32-P4 with PSRAM | Fits, [with the vector unit](docs/ESP32-P4.md) | 0.5 seconds of work for each second of speech, on two cores, measured | Real board |
 | Raspberry Pi Pico 2, Arm cores<br>Raspberry Pi Pico 2, RISC-V cores<br>Teensy 4.1<br>NUCLEO-H743ZI2 | Fits | Pause before each line | Emulator of the processor only |
 | ESP32-S3 without PSRAM (N8) | Fits, [with its own build](docs/ESP32-S3.md#without-psram) | Not known yet | Emulator of the chip |
 | ESP32 without PSRAM (WROOM)<br>ESP32-C6<br>ESP8266 NodeMCU<br>Raspberry Pi Pico, Pico W<br>STM32F407 Discovery<br>nRF52840 DK<br>Arduino Uno R4 Minima | Needs more memory | | Size only |
