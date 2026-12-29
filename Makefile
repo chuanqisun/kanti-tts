@@ -20,6 +20,11 @@ test: kanti
 	@sh test/accents.sh
 	@./kanti --lines test/sentences.txt > test/got.txt
 	@cmp test/got.txt test/expected.txt && echo "50 of 50 sentences match, sample for sample"
+	@set -e; dir=$$(mktemp -d); \
+	trap 'rm -f "$$dir/digits.wav" "$$dir/words.wav"; rmdir "$$dir"' EXIT; \
+	./kanti "Version 1.2.3 is ready." "$$dir/digits.wav" >/dev/null; \
+	./kanti "Version one point two point three is ready." "$$dir/words.wav" >/dev/null; \
+	cmp "$$dir/digits.wav" "$$dir/words.wav" && echo "Version number matches the spoken form"
 
 tables: engine/kt_tables.h
 engine/kt_tables.h: engine/kt_tables.c engine/kt.c engine/kt_weights.h engine/kt_math.inc
