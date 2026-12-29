@@ -33,6 +33,8 @@ For automatic playback, `make say` also tries `afplay` or `aplay`.
 
 For Python, run `pip install kanti-tts`. For a web page or Node, run `npm install kanti-tts`. Both packages, with examples, are in [kanti-sdk](https://github.com/kantiai/kanti-sdk).
 
+On an Android phone, [Kanti Voice](https://play.google.com/store/apps/details?id=com.kantiai.voice) reads web pages aloud and works as the system voice. Its code is in [kanti-android-voice](https://github.com/kantiai/kanti-android-voice).
+
 ## Use it in your program
 
 This is the complete [`kanti.c`](kanti.c) built above. To try the copy below, save it as `kanti.c` next to the Makefile and run the same commands.
