@@ -17,6 +17,7 @@ say: kanti
 	elif command -v aplay >/dev/null 2>&1; then aplay -q kanti.wav; else echo "Open kanti.wav to hear it."; fi || echo "Open kanti.wav to hear it."
 
 test: kanti
+	@sh test/accents.sh
 	@./kanti --lines test/sentences.txt > test/got.txt
 	@cmp test/got.txt test/expected.txt && echo "50 of 50 sentences match, sample for sample"
 
