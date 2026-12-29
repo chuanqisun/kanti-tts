@@ -660,16 +660,18 @@ int esp_g2p_text_to_ids(const char *text,
                 continue;
             }
 
-            /* Decimal: 3.14, 12.5% */
+            /* Decimals and version numbers: 3.14, 12.5%, 1.2.3 */
             if (*p == '.' && is_digit(p[1])) {
                 int val = (dlen <= 4) ? parse_uint(start, dlen) : -1;
                 if (val >= 0) emit_number_0_9999(&out, val, 0);
                 else emit_digits_individually(&out, start, dlen);
-                p++;
-                emit_word(&out, "point");
-                const char *fstart = p;
-                while (is_digit(*p)) p++;
-                emit_digits_individually(&out, fstart, (int)(p - fstart));
+                do {
+                    p++;
+                    emit_word(&out, "point");
+                    const char *fstart = p;
+                    while (is_digit(*p)) p++;
+                    emit_digits_individually(&out, fstart, (int)(p - fstart));
+                } while (*p == '.' && is_digit(p[1]) && out.len < out.cap);
                 if (*p == '%') { emit_word(&out, "percent"); p++; }
                 continue;
             }
