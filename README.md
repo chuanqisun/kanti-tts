@@ -150,7 +150,7 @@ static int check_lines(const char *path) {
 }
 ```
 
-The engine needs no Python, model file to load or operating system call. It reads numbers, prices, times, dates and measurements such as `5 km` as words.
+The engine needs no Python, model file to load or operating system call. It reads numbers, prices, times, dates, version numbers and measurements such as `5 km` as words. A line without a mark at its end is read as if it had a full stop.
 
 There is no espeak-ng or ONNX Runtime in Kanti Tiny, and it needs neither to run. Words become sounds through the dictionary and rules already counted in the 254 KB.
 
@@ -158,19 +158,19 @@ There is no espeak-ng or ONNX Runtime in Kanti Tiny, and it needs neither to run
 
 | Voice | Size | What is counted | Sound | Made for | Licence |
 |---|---:|---|---|---|---|
-| **Kanti Tiny** | 254 KB (259,878 bytes) | voice, engine code, dictionary and rules | 24 kHz | ESP32-S3 with PSRAM | Apache-2.0 |
-| **Kanti Small** | 5.4 MB (5,678,184 bytes) | voice, dictionary and rules, without engine code | 24 kHz | ESP32-S3 with 8 MB PSRAM | Open weights coming in the next days. [Listen](https://kantiai.com/#try) |
+| **Kanti Tiny** | 254 KB (260,241 bytes) | voice, engine code, dictionary and rules | 24 kHz | ESP32-S3 with PSRAM | Apache-2.0 |
+| **Kanti Small** | 5.4 MB (5,678,248 bytes) | voice, dictionary and rules, without engine code | 24 kHz | ESP32-S3 with 8 MB PSRAM | Open weights coming in the next days. [Listen](https://kantiai.com/#try) |
 
-What the 259,878 bytes hold, built for an ESP32-S3:
+What the 260,241 bytes hold, built for an ESP32-S3:
 
 | Part | Bytes |
 |---|---:|
 | Voice weights | 189,893 |
 | Lookup tables | 2,417 |
-| Voice engine code | 12,670 |
-| Dictionary and rules | 35,376 |
-| Code of the word rules | 19,522 |
-| **Total** | **259,878** |
+| Voice engine code | 12,700 |
+| Dictionary and rules | 35,440 |
+| Code of the word rules | 19,791 |
+| **Total** | **260,241** |
 
 It uses about 0.5 MB of working memory. The weights are also in [`weights/kanti-tiny.safetensors`](weights/kanti-tiny.safetensors) as 32-bit floats, if you want to look inside or train further.
 
@@ -224,4 +224,4 @@ A real ESP32-C3, an LM386 amplifier and a small speaker. The chip needs about 6 
 
 Code, weights and docs: [Apache-2.0](LICENSE). Ship [`CMUDICT-LICENSE`](CMUDICT-LICENSE) and [`NOTICE`](NOTICE) with your product. Samples: [CC0](samples/LICENSE). The name Kanti and the logo are not part of the licence, so please give a fork its own name.
 
-Questions: [desk@kantiai.com](mailto:desk@kantiai.com)
+What changed in each version: [CHANGELOG.md](CHANGELOG.md). Questions: [desk@kantiai.com](mailto:desk@kantiai.com)

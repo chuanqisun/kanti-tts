@@ -1,0 +1,21 @@
+#!/bin/sh
+# A line sounds the same with and without its full stop, and ends in 56 ms of silence after any mark.
+set -eu
+dir=$(mktemp -d)
+trap 'rm -f "$dir/stop.wav" "$dir/none.wav"; rmdir "$dir"' EXIT
+
+check() {
+    ./kanti "$1" "$dir/stop.wav" >/dev/null
+    shift
+    for text in "$@"; do
+        ./kanti "$text" "$dir/none.wav" >/dev/null
+        cmp "$dir/stop.wav" "$dir/none.wav" || { echo "Mismatch for $text" >&2; exit 1; }
+    done
+    [ "$(tail -c 2688 "$dir/stop.wav" | tr -d '\000' | wc -c)" -eq 0 ] || { echo "Noise after: $text" >&2; exit 1; }
+}
+
+check "Your coffee is ready." "Your coffee is ready" " Your coffee is ready "
+check "Is it late?" "Is it late? "
+check "Hello!" '"Hello!"'
+check "First the coffee," "First the coffee, "
+check "Please call the Dr." "Please call the Dr"
